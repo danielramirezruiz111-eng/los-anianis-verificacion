@@ -4,7 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090610">
   <title>Verificación | LOS AÑAÑISSS</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -17,15 +19,15 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      background: radial-gradient(circle at top, #281044, #090610 65%);
+      padding: 20px;
+      background: radial-gradient(circle at top, #351052, #090610 65%);
       color: white;
       font-family: Arial, sans-serif;
-      padding: 20px;
     }
 
     .container {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       padding: 38px 28px;
       text-align: center;
       background: #130d1d;
@@ -53,26 +55,12 @@
     }
 
     .captcha {
-      background: #21172d;
-      border: 1px solid #49345b;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 22px;
-      color: white;
-    }
-
-    .captcha label {
-      cursor: pointer;
       display: flex;
-      align-items: center;
       justify-content: center;
-      gap: 12px;
-    }
-
-    .captcha input {
-      width: 20px;
-      height: 20px;
-      accent-color: #a64bff;
+      align-items: center;
+      min-height: 75px;
+      margin-bottom: 22px;
+      overflow: visible;
     }
 
     button {
@@ -88,7 +76,7 @@
       transition: .2s;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       transform: scale(1.03);
       box-shadow: 0 0 20px #a64bff;
     }
@@ -96,13 +84,13 @@
     button:disabled {
       opacity: .4;
       cursor: not-allowed;
-      transform: none;
     }
 
     #mensaje {
       margin-top: 20px;
       font-size: 14px;
       color: #d69aff;
+      line-height: 1.5;
     }
 
     .footer {
@@ -112,52 +100,79 @@
     }
   </style>
 </head>
-<body>
 
+<body>
   <main class="container">
+
     <div class="logo">💜</div>
 
     <h1>LOS AÑAÑISSS</h1>
 
     <p>
       ¡Bienvenido al servidor!
-      Para continuar, confirma que eres una persona
-      y completa el proceso de verificación.
+      Para continuar, completa la verificación
+      y demuestra que eres una persona.
     </p>
 
     <div class="captcha">
-      <label>
-        <input type="checkbox" id="captcha">
-        No soy un robot
-      </label>
+      <div
+        class="cf-turnstile"
+        data-sitekey="0x4AAAAAAGWI_HRAyyRvy4nk"
+        data-callback="captchaCorrecto"
+        data-expired-callback="captchaExpirado"
+        data-error-callback="captchaError">
+      </div>
     </div>
 
     <button id="verificar" disabled>
       VERIFICARME
     </button>
 
-    <div id="mensaje"></div>
+    <div id="mensaje" aria-live="polite"></div>
 
     <div class="footer">
       LOS AÑAÑISSS · SISTEMA DE VERIFICACIÓN
     </div>
+
   </main>
 
   <script>
-    const captcha = document.getElementById("captcha");
     const boton = document.getElementById("verificar");
     const mensaje = document.getElementById("mensaje");
 
-    captcha.addEventListener("change", () => {
-      boton.disabled = !captcha.checked;
-    });
+    let captchaToken = null;
+
+    function captchaCorrecto(token) {
+      captchaToken = token;
+      boton.disabled = false;
+      mensaje.textContent = "¡CAPTCHA completado correctamente!";
+    }
+
+    function captchaExpirado() {
+      captchaToken = null;
+      boton.disabled = true;
+      mensaje.textContent = "El CAPTCHA ha caducado. Inténtalo otra vez.";
+    }
+
+    function captchaError() {
+      captchaToken = null;
+      boton.disabled = true;
+      mensaje.textContent = "No se pudo cargar el CAPTCHA. Recarga la página.";
+    }
 
     boton.addEventListener("click", () => {
+      if (!captchaToken) return;
+
       mensaje.textContent =
-        "¡Perfecto! Ahora falta conectar la verificación con Discord.";
+        "¡CAPTCHA completado! El siguiente paso será conectar Discord.";
     });
+  </script>
+
+  <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer>
   </script>
 
 </body>
 </html>
-
