@@ -4,175 +4,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090610">
-  <title>Verificación | LOS AÑAÑISSS</title>
-
+  <title>LOS AÑAÑISSS - Verificación</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
       min-height: 100vh;
       display: flex;
-      justify-content: center;
       align-items: center;
-      padding: 20px;
-      background: radial-gradient(circle at top, #351052, #090610 65%);
+      justify-content: center;
+      background: #090610;
       color: white;
       font-family: Arial, sans-serif;
+      padding: 20px;
     }
-
-    .container {
+    .panel {
       width: 100%;
-      max-width: 440px;
-      padding: 38px 28px;
+      max-width: 430px;
+      padding: 35px 25px;
       text-align: center;
-      background: #130d1d;
-      border: 1px solid #8535ce;
-      border-radius: 20px;
-      box-shadow: 0 0 35px #8527d755;
+      background: #171020;
+      border: 1px solid #873cff;
+      border-radius: 18px;
+      box-shadow: 0 0 30px #7020bd44;
     }
-
-    .logo {
-      font-size: 55px;
-      margin-bottom: 15px;
-    }
-
-    h1 {
-      font-size: 27px;
-      color: #d69aff;
-      letter-spacing: 2px;
-      margin-bottom: 12px;
-    }
-
-    p {
-      color: #c9bed5;
-      line-height: 1.6;
-      margin-bottom: 25px;
-    }
-
-    .captcha {
+    h1 { color: #bd83ff; font-size: 27px; }
+    p { color: #c9bdd7; line-height: 1.5; }
+    #captcha {
       display: flex;
       justify-content: center;
-      align-items: center;
-      min-height: 75px;
-      margin-bottom: 22px;
-      overflow: visible;
+      margin: 25px 0;
+      min-height: 65px;
     }
-
+    #status {
+      font-size: 14px;
+      min-height: 22px;
+      color: #c9bdd7;
+    }
     button {
       width: 100%;
-      padding: 15px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(90deg, #7927c9, #b44aff);
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #873cff;
       color: white;
-      font-size: 16px;
       font-weight: bold;
+      font-size: 16px;
       cursor: pointer;
-      transition: .2s;
+      opacity: .5;
     }
-
-    button:hover:not(:disabled) {
-      transform: scale(1.03);
-      box-shadow: 0 0 20px #a64bff;
-    }
-
-    button:disabled {
-      opacity: .4;
-      cursor: not-allowed;
-    }
-
-    #mensaje {
-      margin-top: 20px;
-      font-size: 14px;
-      color: #d69aff;
-      line-height: 1.5;
-    }
-
-    .footer {
-      margin-top: 25px;
-      color: #756982;
-      font-size: 12px;
-    }
+    button:disabled { cursor: not-allowed; }
   </style>
 </head>
-
 <body>
-  <main class="container">
-
-    <div class="logo">💜</div>
-
+  <main class="panel">
     <h1>LOS AÑAÑISSS</h1>
+    <p>Verificación de seguridad</p>
+    <p>Completa el CAPTCHA para continuar.</p>
 
-    <p>
-      ¡Bienvenido al servidor!
-      Para continuar, completa la verificación
-      y demuestra que eres una persona.
-    </p>
+    <div id="captcha"></div>
 
-    <div class="captcha">
-      <div
-        class="cf-turnstile"
-        data-sitekey="0x4AAAAAAGWI_HRAyyRvy4nk"
-        data-callback="captchaCorrecto"
-        data-expired-callback="captchaExpirado"
-        data-error-callback="captchaError">
-      </div>
-    </div>
+    <p id="status">Esperando verificación...</p>
 
-    <button id="verificar" disabled>
-      VERIFICARME
+    <button id="continue" disabled>
+      CONTINUAR
     </button>
-
-    <div id="mensaje" aria-live="polite"></div>
-
-    <div class="footer">
-      LOS AÑAÑISSS · SISTEMA DE VERIFICACIÓN
-    </div>
-
   </main>
 
   <script>
-    const boton = document.getElementById("verificar");
-    const mensaje = document.getElementById("mensaje");
+    const SITE_KEY = "0x4AAAAAAGWI_HRAyyRvy4nk";
+    const status = document.getElementById("status");
+    const button = document.getElementById("continue");
 
-    let captchaToken = null;
+    // La vista previa de ChatGPT no carga Turnstile.
+    // Solo se activa en la web publicada.
+    if (location.hostname === "los-anianis-verificacion.pages.dev") {
+      status.textContent = "Cargando CAPTCHA...";
 
-    function captchaCorrecto(token) {
-      captchaToken = token;
-      boton.disabled = false;
-      mensaje.textContent = "¡CAPTCHA completado correctamente!";
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+
+      script.onload = () => {
+        if (!window.turnstile) {
+          status.textContent = "No se pudo iniciar el CAPTCHA.";
+          return;
+        }
+
+        window.turnstile.render("#captcha", {
+          sitekey: SITE_KEY,
+          theme: "dark",
+          callback: () => {
+            status.textContent = "CAPTCHA completado.";
+            button.disabled = false;
+            button.style.opacity = "1";
+          },
+          "error-callback": () => {
+            status.textContent = "Error al cargar el CAPTCHA. Recarga la página.";
+          },
+          "expired-callback": () => {
+            status.textContent = "El CAPTCHA ha caducado. Complétalo otra vez.";
+            button.disabled = true;
+            button.style.opacity = ".5";
+          }
+        });
+      };
+
+      script.onerror = () => {
+        status.textContent = "No se pudo conectar con Cloudflare. Recarga la página.";
+      };
+
+      document.body.appendChild(script);
+    } else {
+      status.textContent = "Vista previa: el CAPTCHA se activa en la web publicada.";
     }
 
-    function captchaExpirado() {
-      captchaToken = null;
-      boton.disabled = true;
-      mensaje.textContent = "El CAPTCHA ha caducado. Inténtalo otra vez.";
-    }
-
-    function captchaError() {
-      captchaToken = null;
-      boton.disabled = true;
-      mensaje.textContent = "No se pudo cargar el CAPTCHA. Recarga la página.";
-    }
-
-    boton.addEventListener("click", () => {
-      if (!captchaToken) return;
-
-      mensaje.textContent =
-        "¡CAPTCHA completado! El siguiente paso será conectar Discord.";
+    button.addEventListener("click", () => {
+      status.textContent = "CAPTCHA completado. Falta conectar la verificación del servidor.";
     });
   </script>
-
-  <script
-    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-    async
-    defer>
-  </script>
-
 </body>
 </html>
